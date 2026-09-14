@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  :root{
+    --escura:#0B3C49; --prim:#116A7B; --clara:#E3F0F3;
+    --verde:#1E8E3E; --vermelho:#C5221F; --laranja:#E8710A;
+    --borda:#C7D3D6; --cinza:#5F6368;
+  }
+  *{box-sizing:border-box}
+  body{font-family:'Google Sans',Roboto,Arial,sans-serif;font-size:13px;margin:0;padding:0;color:#202124;background:#fff}
+  .abas{display:flex;border-bottom:2px solid var(--borda);position:sticky;top:0;background:#fff;z-index:5}
+  .aba{flex:1;padding:11px 6px;text-align:center;cursor:pointer;font-weight:600;color:var(--cinza);
+       border-bottom:3px solid transparent;user-select:none}
+  .aba.ativa{color:var(--prim);border-bottom-color:var(--prim);background:var(--clara)}
+  .painel{padding:14px 14px 90px 14px;display:none}
+  .painel.ativo{display:block}
+  label{display:block;font-weight:600;margin:12px 0 4px;color:var(--escura);font-size:12px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--borda);border-radius:6px;
+       font-size:13px;font-family:inherit;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--prim);outline-offset:-1px}
+  textarea{resize:vertical;min-height:52px}
+  .linha{display:flex;gap:8px}
+  .linha>div{flex:1}
+  .radios{display:flex;gap:8px;margin-top:4px}
+  .radios label{flex:1;margin:0;padding:10px 4px;text-align:center;border:1px solid var(--borda);
+       border-radius:6px;cursor:pointer;font-weight:600;background:#fff}
+  .radios input{display:none}
+  .radios input:checked + span{display:block}
+  .radios label.sel-entrada{background:#E6F4EA;border-color:var(--verde);color:var(--verde)}
+  .radios label.sel-saida{background:#FCE8E6;border-color:var(--vermelho);color:var(--vermelho)}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:600;color:var(--escura)}
+  .check input{width:auto}
+  .rodape{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borda);
+       padding:10px 14px;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  button{width:100%;padding:12px;border:0;border-radius:6px;background:var(--prim);color:#fff;
+       font-size:14px;font-weight:700;cursor:pointer}
+  button:disabled{background:#9aa7ab;cursor:default}
+  .msg{margin-top:9px;padding:9px 11px;border-radius:6px;font-size:12px;display:none;line-height:1.4}
+  .msg.ok{display:block;background:#E6F4EA;color:var(--verde)}
+  .msg.erro{display:block;background:#FCE8E6;color:var(--vermelho)}
+  .dica{background:var(--clara);color:var(--escura);padding:9px 11px;border-radius:6px;font-size:11px;
+       line-height:1.45;margin-top:14px}
+  .valor input{font-size:17px;font-weight:700;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="abas">
+  <div class="aba ativa" data-alvo="pLanc">💰 Lançamento</div>
+  <div class="aba" data-alvo="pAdi">🤝 Adiantamento</div>
+</div>
+
+<!-- ====================== LANÇAMENTO ====================== -->
+<div class="painel ativo" id="pLanc">
+  <label>Tipo</label>
+  <div class="radios">
+    <label id="labEnt" class="sel-entrada"><input type="radio" name="tipo" value="Entrada">💰 Entrada</label>
+    <label id="labSai" class="sel-saida"><input type="radio" name="tipo" value="Saída" checked>💸 Saída</label>
+  </div>
+
+  <div class="linha">
+    <div><label>Data do lançamento</label><input type="date" id="lData"></div>
+    <div><label>Data de pagamento</label><input type="date" id="lDataPag"></div>
+  </div>
+
+  <label>Forma de pagamento</label>
+  <select id="lPagamento"></select>
+
+  <label>Categoria</label>
+  <select id="lCategoria"></select>
+
+  <label>Descrição *</label>
+  <input type="text" id="lDescricao" placeholder="Ex.: Boleto fornecedor Alfa - NF 1234">
+
+  <div class="valor"><label>Valor (R$) *</label>
+    <input type="number" id="lValor" step="0.01" min="0" placeholder="0,00"></div>
+
+  <label>Situação</label>
+  <select id="lSituacao">
+    <option value="Em aberto">🟠 Em aberto</option>
+    <option value="Pago">✅ Pago</option>
+  </select>
+
+  <label>Fornecedor / cliente</label>
+  <input type="text" id="lPessoa" placeholder="opcional">
+
+  <label>Observações</label>
+  <textarea id="lObs" placeholder="opcional"></textarea>
+
+  <div class="check">
+    <input type="checkbox" id="lLembrete" checked>
+    <label for="lLembrete" style="margin:0">📅 Criar lembrete no Google Agenda</label>
+  </div>
+
+  <div class="dica">O lembrete só é criado se a situação for <b>Em aberto</b> e existir uma <b>data de pagamento</b>.
+  Quando você marcar a conta como Paga, o compromisso some da agenda sozinho.</div>
+
+  <div class="msg" id="mLanc"></div>
+</div>
+
+<!-- ====================== ADIANTAMENTO ====================== -->
+<div class="painel" id="pAdi">
+  <label>Colaborador *</label>
+  <select id="aColab"></select>
+
+  <div class="linha">
+    <div><label>Data do adiantamento</label><input type="date" id="aData"></div>
+    <div><label>Descontar em</label><input type="date" id="aDataDesc"></div>
+  </div>
+
+  <div class="valor"><label>Valor (R$) *</label>
+    <input type="number" id="aValor" step="0.01" min="0" placeholder="0,00"></div>
+
+  <label>Forma de pagamento</label>
+  <select id="aPagamento"></select>
+
+  <label>Motivo</label>
+  <textarea id="aMotivo" placeholder="Ex.: adiantamento de salário, emergência familiar..."></textarea>
+
+  <div class="check">
+    <input type="checkbox" id="aLembrete" checked>
+    <label for="aLembrete" style="margin:0">📅 Lembrar de descontar na data</label>
+  </div>
+  <div class="check">
+    <input type="checkbox" id="aLancar" checked>
+    <label for="aLancar" style="margin:0">💸 Lançar também como saída de caixa</label>
+  </div>
+
+  <div class="dica">Os colaboradores vêm da aba <b>Cadastros</b>. Se o nome não aparecer na lista,
+  cadastre-o lá primeiro (terceira tabela).</div>
+
+  <div class="msg" id="mAdi"></div>
+</div>
+
+<div class="rodape">
+  <button id="btn" onclick="enviar()">Salvar</button>
+</div>
+
+<script>
+var dados = null;
+var abaAtual = 'pLanc';
+
+document.querySelectorAll('.aba').forEach(function (el) {
+  el.addEventListener('click', function () {
+    document.querySelectorAll('.aba').forEach(function (a) { a.classList.remove('ativa'); });
+    document.querySelectorAll('.painel').forEach(function (p) { p.classList.remove('ativo'); });
+    el.classList.add('ativa');
+    abaAtual = el.dataset.alvo;
+    document.getElementById(abaAtual).classList.add('ativo');
+  });
+});
+
+function preencherSelect(id, lista, vazio) {
+  var s = document.getElementById(id);
+  s.innerHTML = '';
+  if (vazio) { s.innerHTML = '<option value="">' + vazio + '</option>'; }
+  (lista || []).forEach(function (v) {
+    var o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    s.appendChild(o);
+  });
+}
+
+function atualizarCategorias() {
+  var tipo = document.querySelector('input[name=tipo]:checked').value;
+  preencherSelect('lCategoria',
+    tipo === 'Entrada' ? dados.categoriasEntrada : dados.categoriasSaida, '— escolha —');
+  document.getElementById('labEnt').style.opacity = tipo === 'Entrada' ? 1 : .45;
+  document.getElementById('labSai').style.opacity = tipo === 'Saída'   ? 1 : .45;
+}
+
+document.querySelectorAll('input[name=tipo]').forEach(function (r) {
+  r.addEventListener('change', atualizarCategorias);
+});
+
+google.script.run.withSuccessHandler(function (d) {
+  dados = d;
+  preencherSelect('lPagamento', d.pagamentos, '— escolha —');
+  preencherSelect('aPagamento', d.pagamentos, '— escolha —');
+  preencherSelect('aColab', d.colaboradores, '— escolha —');
+  document.getElementById('lData').value = d.hoje;
+  document.getElementById('lDataPag').value = d.hoje;
+  document.getElementById('aData').value = d.hoje;
+  atualizarCategorias();
+}).dadosFormulario();
+
+function msg(id, texto, tipo) {
+  var el = document.getElementById(id);
+  el.textContent = texto;
+  el.className = 'msg ' + tipo;
+  if (tipo === 'ok') { setTimeout(function () { el.className = 'msg'; }, 6000); }
+}
+
+function enviar() {
+  var btn = document.getElementById('btn');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  function fim(sucesso, idMsg, texto) {
+    btn.disabled = false;
+    btn.textContent = 'Salvar';
+    msg(idMsg, texto, sucesso ? 'ok' : 'erro');
+  }
+
+  if (abaAtual === 'pLanc') {
+    var obj = {
+      tipo: document.querySelector('input[name=tipo]:checked').value,
+      data: document.getElementById('lData').value,
+      dataPagamento: document.getElementById('lDataPag').value,
+      pagamento: document.getElementById('lPagamento').value,
+      categoria: document.getElementById('lCategoria').value,
+      descricao: document.getElementById('lDescricao').value.trim(),
+      valor: document.getElementById('lValor').value,
+      situacao: document.getElementById('lSituacao').value,
+      pessoa: document.getElementById('lPessoa').value.trim(),
+      observacoes: document.getElementById('lObs').value.trim(),
+      lembrete: document.getElementById('lLembrete').checked
+    };
+    google.script.run
+      .withSuccessHandler(function (r) {
+        fim(true, 'mLanc', '✅ ' + r);
+        document.getElementById('lDescricao').value = '';
+        document.getElementById('lValor').value = '';
+        document.getElementById('lPessoa').value = '';
+        document.getElementById('lObs').value = '';
+        document.getElementById('lDescricao').focus();
+      })
+      .withFailureHandler(function (e) { fim(false, 'mLanc', '⚠️ ' + e.message); })
+      .salvarLancamento(obj);
+
+  } else {
+    var adi = {
+      colaborador: document.getElementById('aColab').value,
+      data: document.getElementById('aData').value,
+      dataDesconto: document.getElementById('aDataDesc').value,
+      valor: document.getElementById('aValor').value,
+      pagamento: document.getElementById('aPagamento').value,
+      motivo: document.getElementById('aMotivo').value.trim(),
+      lembrete: document.getElementById('aLembrete').checked,
+      lancarComoSaida: document.getElementById('aLancar').checked
+    };
+    google.script.run
+      .withSuccessHandler(function (r) {
+        fim(true, 'mAdi', '✅ ' + r);
+        document.getElementById('aValor').value = '';
+        document.getElementById('aMotivo').value = '';
+      })
+      .withFailureHandler(function (e) { fim(false, 'mAdi', '⚠️ ' + e.message); })
+      .salvarAdiantamento(adi);
+  }
+}
+</script>
+</body>
+</html>
