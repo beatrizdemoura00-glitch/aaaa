@@ -341,6 +341,7 @@ function criarAbaCadastros_(ss) {
   var primeiraVez = sh.getRange(LIN_DADOS, 1).getValue() === '';
 
   sh.clearConditionalFormatRules();
+  sh.getRange(1, 1, 4, 12).breakApart();
   sh.getRange(1, 1, 4, 12).clear();
 
   titulo_(sh, '🗂️  CADASTROS — categorias, formas de pagamento e colaboradores', null, 12);
@@ -421,6 +422,10 @@ function moldura_(sh, lin, col, nLin, nCol) {
 var REF_SALDO_INICIAL = "Configurações!$B$6";
 var REF_DIAS_AVISO    = "Configurações!$B$7";
 
+/* Regras de formatação condicional não aceitam referência direta a outra aba;
+   é preciso usar INDIRECT. */
+var REF_DIAS_AVISO_CF = 'INDIRECT("Configurações!$B$7")';
+
 /* ---------------------------------------------------------------------------
  * 3.3  ABA LANÇAMENTOS  (o coração do sistema)
  * -------------------------------------------------------------------------*/
@@ -428,7 +433,8 @@ var REF_DIAS_AVISO    = "Configurações!$B$7";
 function criarAbaLancamentos_(ss) {
   var sh = aba_(ss, ABA.LANC, COR.ESCURA);
   sh.clearConditionalFormatRules();
-  sh.getRange(1, 1, 5, L_TOTAL_COLS).clear();
+  sh.getRange(1, 1, LIN_CAB, L_TOTAL_COLS).breakApart();
+  sh.getRange(1, 1, LIN_CAB, L_TOTAL_COLS).clear();
 
   titulo_(sh, '💰  LANÇAMENTOS — entradas, saídas e contas a pagar', null, L_TOTAL_COLS);
 
@@ -532,7 +538,7 @@ function criarAbaLancamentos_(ss) {
     .setBackground(COR.AMAR_BG).setRanges([tudo]).build());
 
   regras.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND($B' + LIN_DADOS + '<>"",$I' + LIN_DADOS + '="Em aberto",$H' + LIN_DADOS + '>TODAY(),$H' + LIN_DADOS + '<=TODAY()+' + REF_DIAS_AVISO + ')')
+    .whenFormulaSatisfied('=AND($B' + LIN_DADOS + '<>"",$I' + LIN_DADOS + '="Em aberto",$H' + LIN_DADOS + '>TODAY(),$H' + LIN_DADOS + '<=TODAY()+' + REF_DIAS_AVISO_CF + ')')
     .setBackground(COR.LARA_BG).setRanges([tudo]).build());
 
   regras.push(SpreadsheetApp.newConditionalFormatRule()
@@ -717,7 +723,8 @@ function formatarNovasLinhasLanc_(sh, linIni, nLin) {
 function criarAbaAdiantamentos_(ss) {
   var sh = aba_(ss, ABA.ADIANT, COR.LARANJA);
   sh.clearConditionalFormatRules();
-  sh.getRange(1, 1, 5, 20).clear();
+  sh.getRange(1, 1, LIN_CAB, 20).breakApart();
+  sh.getRange(1, 1, LIN_CAB, 20).clear();
 
   titulo_(sh, '🤝  ADIANTAMENTOS / VALES DOS COLABORADORES', null, A_TOTAL_COLS);
 
@@ -961,7 +968,7 @@ function criarAbaAgenda_(ss) {
     .setBackground(COR.AMAR_BG).setFontColor(COR.AMARELO)
     .setRanges([sh.getRange(d, 1, nLin, 7)]).build());
   regras.push(SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND($A' + d + '<>"",ISNUMBER($A' + d + '),$A' + d + '>TODAY(),$A' + d + '<=TODAY()+' + REF_DIAS_AVISO + ')')
+    .whenFormulaSatisfied('=AND($A' + d + '<>"",ISNUMBER($A' + d + '),$A' + d + '>TODAY(),$A' + d + '<=TODAY()+' + REF_DIAS_AVISO_CF + ')')
     .setBackground(COR.LARA_BG).setFontColor(COR.LARANJA)
     .setRanges([sh.getRange(d, 1, nLin, 7)]).build());
   regras.push(SpreadsheetApp.newConditionalFormatRule()

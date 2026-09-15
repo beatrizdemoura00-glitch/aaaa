@@ -12,6 +12,11 @@ Você não precisa entender nada de programação — é copiar, colar e clicar 
 3. No canto superior esquerdo, onde está escrito "Planilha sem título", dê um nome.
    Sugestão: **Gestão Financeira — [nome da sua loja]**.
 
+> ⚠️ **Antes de começar: desligue a tradução automática do navegador.**
+> Se o Chrome traduzir a página do Apps Script, ele troca `<head>` por `<cabeçalho>`,
+> `display: block` por `display: bloco` e o código para de funcionar.
+> Clique no ícone 🌐 na barra de endereço ▸ **Mostrar original** ▸ ⚙️ ▸ **Nunca traduzir este site**.
+
 ## Passo 2 — Abrir o editor de script
 
 1. No menu de cima da planilha, clique em **Extensões**.
@@ -74,6 +79,7 @@ O script pede três permissões, e cada uma tem um motivo:
 | Os lembretes não vão para a agenda | Menu 🏪 ▸ 📅 Sincronizar com o Google Agenda. |
 | Quero recomeçar do zero | Crie uma planilha nova e repita os passos. |
 | Mudei o horário do resumo diário | Menu 🏪 ▸ ⚙️ Instalar / reconstruir estrutura. |
+| O código aparece em português (`<cabeçalho>`, `display: bloco`) | O navegador traduziu a página. Desligue a tradução, apague tudo e cole os arquivos de novo. |
 
 > Rodar **⚙️ Instalar / reconstruir estrutura** de novo é seguro: ele conserta a formatação e as
 > fórmulas **sem apagar** os seus lançamentos nem as suas configurações.
